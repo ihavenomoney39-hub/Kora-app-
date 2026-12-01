@@ -29,25 +29,8 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev libltdl-dev
 
-    - name: Set up Android SDK Manually
-      run: |
-        export ANDROID_HOME=/opt/android-sdk
-        sudo mkdir -p ${ANDROID_HOME}/cmdline-tools
-        sudo chmod 777 ${ANDROID_HOME}
-        
-        cd ${ANDROID_HOME}/cmdline-tools
-        curl -o commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
-        unzip commandlinetools.zip
-        mkdir latest
-        mv cmdline-tools/* latest/ 2>/dev/null || true
-        rm -rf commandlinetools.zip
-
-        echo "ANDROID_HOME=${ANDROID_HOME}" >> $GITHUB_ENV
-        echo "${ANDROID_HOME}/cmdline-tools/latest/bin" >> $GITHUB_PATH
-        echo "${ANDROID_HOME}/platform-tools" >> $GITHUB_PATH
-
-        yes | sdkmanager --licenses
-        sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
 
     - name: Install Buildozer & Cython
       run: |
