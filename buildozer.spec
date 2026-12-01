@@ -13,12 +13,13 @@ fullscreen = 0
 # Android Permissions
 android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,READ_MEDIA_IMAGES,READ_MEDIA_AUDIO
 
-# Android Settings
+# Android Settings & Path
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
 android.archs = arm64-v8a
 android.accept_sdk_license = True
+android.sdk_path = /opt/android-sdk
 
 [buildozer]
 log_level = 2
