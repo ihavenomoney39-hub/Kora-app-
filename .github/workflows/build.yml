@@ -29,18 +29,33 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev libltdl-dev
 
-    - name: Install Buildozer 1.5.0 & Cython
+    - name: Set up Android SDK Manually
+      run: |
+        export ANDROID_HOME=/opt/android-sdk
+        sudo mkdir -p ${ANDROID_HOME}/cmdline-tools
+        sudo chmod 777 ${ANDROID_HOME}
+        
+        # Download Android Command-line Tools
+        cd ${ANDROID_HOME}/cmdline-tools
+        curl -o commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
+        unzip commandlinetools.zip
+        mkdir latest
+        mv cmdline-tools/* latest/ 2>/dev/null || true
+        rm -rf commandlinetools.zip
+
+        # Export Environment Variables
+        echo "ANDROID_HOME=${ANDROID_HOME}" >> $GITHUB_ENV
+        echo "${ANDROID_HOME}/cmdline-tools/latest/bin" >> $GITHUB_PATH
+        echo "${ANDROID_HOME}/platform-tools" >> $GITHUB_PATH
+
+        # Accept Licenses and Install SDK Components
+        yes | sdkmanager --licenses
+        sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+
+    - name: Install Buildozer & Cython
       run: |
         pip install --upgrade pip setuptools wheel
-        pip install "Cython<3.0"
-        pip install buildozer==1.5.0
-
-    - name: Pre-accept Android SDK Licenses
-      run: |
-        mkdir -p /home/runner/.buildozer/android/platform/android-sdk/licenses
-        echo "24333f8a63b6825ea9c5514f83c2829b004d1fee" > /home/runner/.buildozer/android/platform/android-sdk/licenses/android-sdk-license
-        echo "84831b9409646a918e30573bab4c9c91346d8abd" >> /home/runner/.buildozer/android/platform/android-sdk/licenses/android-sdk-license
-        echo "d56f5187479451eabf01fb78af6dfcb131a6481e" >> /home/runner/.buildozer/android/platform/android-sdk/licenses/android-sdk-license
+        pip install "Cython<3.0" buildozer
 
     - name: Build APK with Buildozer
       run: |
